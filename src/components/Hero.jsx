@@ -1,119 +1,102 @@
-import React, { useRef, useEffect } from 'react';
-import './GamaHero.css';
+import React from 'react';
+import Prism from './ui/Prism';
+import { Globe, GlobeSvg, GlobeGlow } from './ui/globe';
+import TextHighlight from './ui/text-highlight';
 
-const stars = [
-  [6, 18], [12, 42], [24, 12], [32, 28], [42, 16], [54, 8], [68, 22], [82, 14], [90, 32],
-  [94, 62], [8, 72], [22, 84], [38, 76], [58, 88], [72, 70], [86, 82],
-];
-
-export default function Hero({ onOpenContact, onSelectService }) {
-  const heroRef = useRef(null);
-
-  // Subtle interactive mouse parallax
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const handleMouseMove = (e) => {
-      const r = hero.getBoundingClientRect();
-      const dx = (e.clientX - r.left) / r.width - 0.5;
-      const dy = (e.clientY - r.top) / r.height - 0.5;
-      hero.style.setProperty('--px', `${dx * 20}px`);
-      hero.style.setProperty('--py', `${dy * 14}px`);
-    };
-
-    const handleMouseLeave = () => {
-      hero.style.setProperty('--px', '0px');
-      hero.style.setProperty('--py', '0px');
-    };
-
-    hero.addEventListener('mousemove', handleMouseMove);
-    hero.addEventListener('mouseleave', handleMouseLeave);
-
-    return () => {
-      hero.removeEventListener('mousemove', handleMouseMove);
-      hero.removeEventListener('mouseleave', handleMouseLeave);
-    };
-  }, []);
-
+export default function Hero({ onOpenContact }) {
   const scrollToServices = () => {
-    const el = document.getElementById('solutions') || document.getElementById('services');
+    const el = document.getElementById('services');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
   return (
-    <section ref={heroRef} className="gm-hero-split">
-      {/* Background Ambient Glow & Stars */}
-      <div className="gm-split-glow" />
-
-      {stars.map(([x, y], i) => (
-        <i
-          key={i}
-          className="gm-split-star"
-          style={{
-            left: `${x}%`,
-            top: `${y}%`,
-            animationDelay: `${(i % 5) * 0.6}s`,
-          }}
+    <section
+      className="hero-section relative w-full h-[100dvh] min-h-[580px] md:min-h-[100dvh] text-white overflow-hidden flex flex-col items-center justify-start pt-20 sm:pt-28 md:pt-32 pb-0"
+      style={{ backgroundColor: '#000000' }}
+    >
+      {/* Prism WebGL Interactive Background Layer */}
+      <div className="absolute inset-0 z-0 w-full h-full pointer-events-auto" style={{ backgroundColor: '#000000' }}>
+        <Prism
+          animationType="rotate"
+          timeScale={0.5}
+          height={3.5}
+          baseWidth={5.5}
+          scale={3.6}
+          hueShift={0}
+          colorFrequency={1}
+          glow={1}
+          colors={[]}
+          saturation={1.5}
+          noise={0}
+          interactive={true}
+          hoverStrength={2}
+          inertia={0.05}
+          intro={false}
+          resolution={0.5}
+          lightMode={false}
         />
-      ))}
+      </div>
 
-      {/* Main Container: 2-Column Split Layout */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-        {/* Left Column: Typography & CTAs (7 cols) */}
-        <div className="lg:col-span-7 flex flex-col items-start text-left">
-          {/* Eyebrow */}
-          <div className="gm-split-eyebrow">
-            <span>GAMA TECHNOLOGIES · VISAKHAPATNAM</span>
-          </div>
+      {/* Hands Animated Layer: Transparent Human and Robot hands reaching together */}
+      <div className="absolute inset-0 z-10 w-full h-full flex items-center justify-center pointer-events-none select-none overflow-hidden">
+        <img
+          src="/heroo.gif"
+          alt="Human and AI hands reaching together"
+          className="w-[120%] max-w-none sm:w-full md:w-[108%] lg:w-[104%] min-w-full h-auto max-h-[42vh] sm:max-h-[75vh] md:max-h-[85vh] translate-y-[10%] sm:translate-y-0 object-contain object-center pointer-events-none select-none drop-shadow-2xl"
+          onError={(e) => { e.currentTarget.src = '/heroo.png'; }}
+          loading="eager"
+          decoding="async"
+        />
+      </div>
 
-          {/* Main Heading */}
-          <h1 className="gm-split-title">
-            <span className="gm-split-title-white">ENGINEERING</span>
-            <span className="gm-split-title-gradient">TOMORROW.</span>
-          </h1>
+      {/* Earth Planet Visual Layer with Prism Chromatic Atmosphere */}
+      <div className="absolute top-[56%] sm:top-[44%] md:top-[40%] lg:top-[38%] left-1/2 -translate-x-1/2 w-[165vw] sm:w-[140vw] md:w-[150vw] lg:w-[160vw] max-w-none pointer-events-none z-10 flex flex-col items-center justify-start select-none">
+        {/* Atmospheric Glow placed outside masked container to spread smoothly without clipping */}
+        <GlobeGlow />
 
-          {/* Subtitle / Description */}
-          <p className="gm-split-sub">
-            Building intelligent digital solutions, together. We turn business challenges and ambitious ideas into dependable digital experiences.
-          </p>
-
-          {/* Action Buttons */}
-          <div className="gm-split-ctas">
-            <button
-              onClick={scrollToServices}
-              className="gm-split-btn-primary"
-            >
-              <span>Explore Services</span>
-              <span className="text-base font-bold">→</span>
-            </button>
-
-            <button
-              onClick={() => onOpenContact && onOpenContact()}
-              className="gm-split-btn-secondary"
-            >
-              <span>Start a Project</span>
-              <span className="text-sm font-bold">↗</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Right Column: Cyber Butterfly Visual (5 cols) */}
-        <div className="lg:col-span-5 flex items-center justify-center">
-          <div className="gm-split-butterfly-container">
-            <div className="gm-split-butterfly-box">
-              <img
-                src="/cyber_butterfly_flap.gif"
-                alt="GAMA Technologies Cyber Butterfly"
-                className="gm-split-butterfly-img"
-              />
-            </div>
-          </div>
+        {/* Earth Planet Visual Layer with smooth top and bottom dissolve */}
+        <div className="w-full flex flex-col items-center justify-start sm:[mask-image:linear-gradient(to_bottom,transparent_0%,black_8%,black_65%,transparent_95%)] sm:[webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_8%,black_65%,transparent_95%)]">
+          <Globe className="w-full">
+            <GlobeSvg className="w-full h-auto drop-shadow-[0_0_90px_rgba(0,229,255,0.45)]" />
+          </Globe>
         </div>
       </div>
+
+      {/* Hero Content Container: Positioned cleanly ABOVE the hands on mobile, centered on desktop */}
+      <div className="absolute top-[11%] xs:top-[12%] sm:top-[38%] md:top-[39%] lg:top-[40%] left-1/2 -translate-x-1/2 z-30 w-full max-w-4xl px-4 sm:px-6 text-center flex flex-col items-center pointer-events-none select-none">
+        {/* Refined Headline: responsive scaling */}
+        <h1
+          className="font-sans font-bold tracking-tight text-white leading-[1.22] sm:leading-[1.18] drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)] max-w-3xl text-[1.24rem] xs:text-[1.38rem] sm:text-[2rem] md:text-[clamp(1.6rem,3.2vw,3rem)]"
+        >
+          Where human ingenuity meets{' '}
+          <TextHighlight color="#fde047" delay={0.3}>
+            machine precision
+          </TextHighlight>
+          ,<br className="hidden sm:inline" />{' '}
+          the future of software takes shape
+        </h1>
+
+        {/* Supporting text: visible on mobile as requested */}
+        <p className="font-sans text-[11px] xs:text-[12px] sm:text-[13px] md:text-[14px] text-white/80 font-normal tracking-normal leading-relaxed mt-1.5 xs:mt-2 sm:mt-3 max-w-[310px] xs:max-w-xs sm:max-w-lg drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+          where human intuition and architectural precision move as one — engineering mission-critical digital systems built to scale.
+        </p>
+
+        {/* Single compact CTA Button with comfortable vertical spacing & touch-friendly tap target */}
+        <div className="mt-3.5 xs:mt-4 sm:mt-5 flex items-center justify-center">
+          <button
+            onClick={scrollToServices}
+            className="group pointer-events-auto inline-flex items-center gap-2 h-9 xs:h-10 px-5 xs:px-6 sm:h-11 sm:px-6 rounded-full bg-white text-[#0F172A] hover:bg-slate-100 transition-all duration-200 font-sans text-xs sm:text-sm font-semibold shadow-[0_4px_16px_rgba(0,0,0,0.4)] cursor-pointer hover:ring-2 hover:ring-white/40 active:scale-95"
+          >
+            <span>See it in action</span>
+            <span className="transform group-hover:translate-x-0.5 transition-transform font-bold">&rarr;</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Seamless Progressive Bottom Dissolve: smoothly grounds the earth globe into the dark About Us section */}
+      <div className="hidden sm:block absolute bottom-0 left-0 w-full h-16 sm:h-20 md:h-24 bg-gradient-to-b from-transparent to-[#000000] pointer-events-none z-20" />
     </section>
   );
 }
